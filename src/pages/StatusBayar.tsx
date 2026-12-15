@@ -52,7 +52,10 @@ export default function StatusBayar() {
     const terima = tm.filter((t) => t.status === 'diterima').reduce((a, t) => a + Number(t.nilai_dpp) + Number(t.ppn), 0)
     const bersih = tm.filter((t) => t.status === 'diterima').reduce((a, t) => a + Number(t.nilai_bersih), 0)
     const kontrak = Number(p.nilai_kontrak)
-    const sisa = Math.max(0, Math.round(kontrak / 1.11) - bersih)   // sisa yang belum masuk ke Mandiri (tanpa PPN)
+    // Sisa = DPP yang belum dibayar klien. PPh yang dipotong klien sudah dicatat sebagai beban,
+    // jadi dihitung dari DPP yang diterima (bukan uang bersih), supaya proyek lunas sisanya 0.
+    const dppTerima = tm.filter((t) => t.status === 'diterima').reduce((a, t) => a + Number(t.nilai_dpp), 0)
+    const sisa = Math.max(0, Math.round(kontrak / 1.11) - Math.round(dppTerima))
     const st: 'belum' | 'sebagian' | 'lunas' = kontrak > 0 && kontrak - terima < 1 ? 'lunas' : terima > 0 ? 'sebagian' : 'belum'
     const ardana = (p.catatan || '').toUpperCase().includes('ARDANA')
     return { ...p, kontrak, terima, bersih, sisa, st, ardana }
