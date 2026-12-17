@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import CrudPage, { type Field } from '../components/CrudPage'
 import { useT } from '../lib/i18n'
-import { STATUS_KASBON, STATUS_PROYEK, STATUS_TERMIN, TIPE_GAJI } from '../lib/options'
+import { STATUS_KASBON, SUMBER_DANA, STATUS_PROYEK, STATUS_TERMIN, TIPE_GAJI } from '../lib/options'
 
 // PENTING: daftar kolom didefinisikan di luar komponen supaya tidak dibuat ulang tiap render.
 type R = Record<string, unknown>
@@ -19,7 +19,7 @@ export const F_KARYAWAN: Field[] = [
 export const F_PROYEK: Field[] = [
   { key: 'kode_eba', type: 'text' }, { key: 'kode_lpse', type: 'text' }, { key: 'nama', type: 'text', required: true },
   { key: 'klien_id', type: 'ref', ref: { table: 'klien', label: (r) => String(r.nama) } },
-  { key: 'nilai_kontrak', type: 'money' }, { key: 'status', type: 'select', options: STATUS_PROYEK },
+  { key: 'nilai_kontrak', type: 'money' }, { key: 'sumber_dana', type: 'select', options: SUMBER_DANA }, { key: 'status', type: 'select', options: STATUS_PROYEK },
   { key: 'tgl_mulai', type: 'date', defaultValue: '' }, { key: 'tgl_selesai', type: 'date', defaultValue: '', hideInTable: true },
   { key: 'catatan', type: 'text', hideInTable: true },
 ]
@@ -65,7 +65,7 @@ export const terminCalc = (f: R, k: string) =>
 
 export function ProyekPage() {
   const { t } = useT()
-  return <CrudPage table="proyek" title={t('proyek')} hint={t('hint_proyek')} fields={F_PROYEK} filterKey="status" search total
+  return <CrudPage table="proyek" title={t('proyek')} hint={t('hint_proyek')} fields={F_PROYEK} filterKey="status" filters={['sumber_dana']} search total
     rowAction={(r) => <Link className="text-eba-600 hover:underline" to={`/proyek/${r.id}`}>{t('detail')}</Link>} />
 }
 export const TerminPage = () => { const { t } = useT(); return <CrudPage table="termin" title={t('termin')} hint={t('hint_termin')} fields={F_TERMIN} onFormChange={terminCalc} filterKey="status" search /> }

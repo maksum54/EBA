@@ -16,7 +16,7 @@ import { cetak, tglFile } from '../lib/cetak'
  * Tombol "✓ Sudah dibayar" langsung membuat Termin berstatus "diterima"
  * (jurnal Bank Mandiri ↔ Pendapatan dibuat otomatis oleh database).
  */
-type P = { id: number; kode_eba: string | null; nama: string; nilai_kontrak: number; status: string; catatan: string | null; tgl_mulai: string | null }
+type P = { id: number; kode_eba: string | null; nama: string; nilai_kontrak: number; status: string; catatan: string | null; tgl_mulai: string | null; sumber_dana?: string | null }
 type Tm = { proyek_id: number; nilai_dpp: number; ppn: number; nilai_bersih: number; status: string }
 type Form = { pid: number; tgl: string; dpp: number; pphPct: number; nama: string }
 
@@ -29,6 +29,7 @@ export default function StatusBayar() {
   const [termin, setTermin] = useState<Tm[]>([])
   const [fs, setFs] = useState<'' | 'belum' | 'sebagian' | 'lunas'>('')
   const [penyedia, setPenyedia] = useState<'' | 'ardana' | 'eba'>('')
+  const [dana, setDana] = useState<'' | 'RM' | 'BLU'>('')
   const [cari, setCari] = useState('')
   const [bln, setBln] = useState('')   // filter bulan 'YYYY-MM'
   const namaBulan = (ym: string) => ym ? new Date(ym + '-01').toLocaleDateString(id ? 'id-ID' : 'en-GB', { month: 'long', year: 'numeric' }) : (id ? 'Tanpa tanggal' : 'No date')
@@ -38,7 +39,7 @@ export default function StatusBayar() {
 
   const load = useCallback(async () => {
     const [a, b] = await Promise.all([
-      supabase.from('proyek').select('id,kode_eba,nama,nilai_kontrak,status,catatan,tgl_mulai').in('status', ['berjalan', 'selesai']).order('tgl_mulai', { ascending: false }),
+      supabase.from('proyek').select('*').in('status', ['berjalan', 'selesai']).order('tgl_mulai', { ascending: false }),
       semua(() => supabase.from('termin').select('proyek_id,nilai_dpp,ppn,nilai_bersih,status').order('id')),
     ])
     setProyek((a.data as P[]) || [])
@@ -67,6 +68,7 @@ export default function StatusBayar() {
   const tampil = urutkan(data.filter((x) =>
     (!fs || x.st === fs) &&
     (!bln || (x.tgl_mulai || '').slice(0, 7) === bln) &&
+    (!dana || (x.sumber_dana || 'RM') === dana) &&
     (!penyedia || (penyedia === 'ardana' ? x.ardana : !x.ardana)) &&
     (!cari.trim() || `${x.kode_eba} ${x.nama} ${x.catatan}`.toLowerCase().includes(cari.toLowerCase()))))
 
@@ -120,6 +122,11 @@ export default function StatusBayar() {
             {labelSt[k]} <span className="opacity-70">{k ? data.filter((x) => x.st === k).length : data.length}</span>
           </button>
         ))}
+        <select className={`input w-auto ${dana ? 'border-eba-500' : ''}`} value={dana} onChange={(e) => setDana(e.target.value as '' | 'RM' | 'BLU')}>
+          <option value="">{id ? 'Dana: Semua' : 'Funding: All'}</option>
+          <option value="RM">RM · {id ? 'bayar pasti' : 'sure'} ({data.filter((x) => (x.sumber_dana || 'RM') === 'RM' && x.st !== 'lunas').length} {id ? 'belum' : 'unpaid'})</option>
+          <option value="BLU">BLU · {id ? 'bayar lama' : 'slow'} ({data.filter((x) => x.sumber_dana === 'BLU' && x.st !== 'lunas').length} {id ? 'belum' : 'unpaid'})</option>
+        </select>
         <select className="input w-auto" value={penyedia} onChange={(e) => setPenyedia(e.target.value as '' | 'ardana' | 'eba')}>
           <option value="">{id ? 'Penyedia: Semua' : 'Vendor: All'}</option>
           <option value="ardana">PT Ardana</option>
@@ -166,6 +173,7 @@ export default function StatusBayar() {
                 <tr className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
                   <td className="td">
                     <Link to={`/proyek/${x.id}`} className="font-medium text-eba-600 hover:underline">{x.kode_eba || '#' + x.id}</Link>
+                    <span className={`ml-2 rounded px-1.5 text-[10px] font-semibold ${x.sumber_dana === 'BLU' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'}`}>{x.sumber_dana || 'RM'}</span>
                     {x.ardana && <span className="ml-2 rounded bg-gray-100 px-1.5 text-[10px] text-gray-600 dark:bg-gray-800 dark:text-gray-400">ARDANA</span>}
                     <div className="text-xs text-gray-500">{x.nama}</div>
                     {x.tgl_mulai && <div className="text-[11px] text-gray-400">{new Date(x.tgl_mulai).toLocaleDateString(id ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</div>}

@@ -71,7 +71,7 @@ const dict: Record<string, [string, string]> = {
   // kolom
   nama: ['Nama', 'Name'], tanggal: ['Tanggal', 'Date'], uraian: ['Uraian', 'Description'],
   jumlah: ['Jumlah (Rp)', 'Amount (Rp)'], nominal: ['Nominal (Rp)', 'Amount (Rp)'], status: ['Status', 'Status'],
-  kode_eba: ['Kode EBA', 'EBA Code'], kode_lpse: ['Kode LPSE', 'LPSE Code'], tgl_mulai: ['Mulai', 'Start'],
+  kode_eba: ['Kode EBA', 'EBA Code'], sumber_dana: ['Dana', 'Funding'], kode_lpse: ['Kode LPSE', 'LPSE Code'], tgl_mulai: ['Mulai', 'Start'],
   tgl_selesai: ['Selesai', 'Finish'], catatan: ['Catatan', 'Notes'], alamat: ['Alamat', 'Address'],
   npwp: ['NPWP', 'Tax ID'], kontak: ['Kontak', 'Contact'], jabatan: ['Jabatan', 'Position'],
   tipe_gaji: ['Tipe Gaji', 'Pay Type'], tarif: ['Tarif Harian/Bulanan (Rp)', 'Daily/Monthly Rate (Rp)'], aktif: ['Aktif', 'Active'],
@@ -106,7 +106,6 @@ const dict: Record<string, [string, string]> = {
   st_belum: ['Belum Bayar', 'Unpaid'],
   st_dicicil: ['Dicicil', 'Partially Paid'],
   st_lunas: ['Lunas', 'Paid'],
-  st_belum_lunas: ['Belum Lunas', 'Unpaid + Partial'],
   lewat_tempo: ['Lewat jatuh tempo', 'Overdue'],
   tutup: ['Tutup', 'Close'],
   gaji_mingguan: ['Gaji Mingguan (Harian)', 'Weekly Pay (Daily Workers)'],

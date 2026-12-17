@@ -7,6 +7,10 @@ export const STATUS_PROYEK: Opt[] = [
   { v: 'selesai', id: 'Selesai', en: 'Completed' },
   { v: 'batal', id: 'Batal / Kalah', en: 'Cancelled / Lost' },
 ]
+export const SUMBER_DANA: Opt[] = [
+  { v: 'RM', id: 'RM (bayar pasti)', en: 'RM (sure payment)' },
+  { v: 'BLU', id: 'BLU (bayar lama)', en: 'BLU (slow payment)' },
+]
 export const STATUS_TERMIN: Opt[] = [
   { v: 'rencana', id: 'Rencana', en: 'Planned' },
   { v: 'ditagih', id: 'Sudah Ditagih', en: 'Billed' },
