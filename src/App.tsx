@@ -11,6 +11,7 @@ const StatusBayar = lazy(() => import('./pages/StatusBayar'))
 const SlipGaji = lazy(() => import('./pages/SlipGaji'))
 const ProyekDetail = lazy(() => import('./pages/ProyekDetail'))
 const Laporan = lazy(() => import('./pages/Laporan'))
+const TutupTahun = lazy(() => import('./pages/TutupTahun'))
 const Pembelian = lazy(() => import('./pages/Pembelian'))
 const GajiMingguan = lazy(() => import('./pages/GajiMingguan'))
 const GajiBulanan = lazy(() => import('./pages/GajiBulanan'))
@@ -72,6 +73,7 @@ export default function App() {
           <Route path="supplier" element={<SupplierPage />} />
           <Route path="klien" element={<KlienPage />} />
           <Route path="laporan" element={<Laporan />} />
+          <Route path="tutup-tahun" element={<TutupTahun />} />
         </Route>
       </Routes>
     </BrowserRouter>

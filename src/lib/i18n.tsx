@@ -17,7 +17,7 @@ const dict: Record<string, [string, string]> = {
   supplier: ['Supplier', 'Suppliers'],
   klien: ['Klien', 'Clients'],
   jurnal_manual: ['Jurnal Manual', 'Manual Journal'],
-  laporan: ['Laporan', 'Reports'],
+  laporan: ['Laporan', 'Reports'], tutup_tahun: ['Tutup Tahun', 'Year-End'],
   master: ['Data Master', 'Master Data'],
   transaksi: ['Transaksi', 'Transactions'],
   login: ['Masuk', 'Sign in'],
