@@ -21,10 +21,13 @@ export default function Laporan() {
   const [dari, setDari] = useState(today().slice(0, 4) + '-01-01') // awal tahun berjalan
   const [sampai, setSampai] = useState(today())
   const [all, setAll] = useState<BB[]>([])
-  const [proyek, setProyek] = useState<Record<number, { kode_eba: string | null; nama: string }>>({})
+  type PR = { kode_eba: string | null; nama: string; pt: 'EBA' | 'ARDANA' }
+  const [proyek, setProyek] = useState<Record<number, PR>>({})
+  const [pt, setPt] = useState<'' | 'EBA' | 'ARDANA'>('') // filter laba rugi / buku besar per PT
   useEffect(() => {
-    supabase.from('proyek').select('id,kode_eba,nama').then(({ data }) =>
-      setProyek(Object.fromEntries(((data as { id: number; kode_eba: string | null; nama: string }[]) || []).map((p) => [p.id, p]))))
+    supabase.from('proyek').select('*').then(({ data }) =>
+      setProyek(Object.fromEntries(((data as { id: number; kode_eba: string | null; nama: string; penyedia?: string; catatan?: string | null }[]) || []).map((p) =>
+        [p.id, { kode_eba: p.kode_eba, nama: p.nama, pt: (p.penyedia ? p.penyedia === 'ARDANA' : (p.catatan || '').toUpperCase().includes('ARDANA')) ? 'ARDANA' : 'EBA' }]))))
   }, [])
 
   useEffect(() => {
@@ -32,7 +35,9 @@ export default function Laporan() {
       .then(({ data }) => setAll((data as BB[]) || []))
   }, [sampai])
 
-  const periode = useMemo(() => all.filter((r) => r.tanggal >= dari), [all, dari])
+  const ptDari = (r: BB): '' | 'EBA' | 'ARDANA' => (r.proyek_id && proyek[r.proyek_id]?.pt) || ''  // '' = non-proyek (kantor)
+  const periodeSemua = useMemo(() => all.filter((r) => r.tanggal >= dari), [all, dari])
+  const periode = useMemo(() => pt ? periodeSemua.filter((r) => ptDari(r) === pt) : periodeSemua, [periodeSemua, pt, proyek]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Saldo per akun. Aset & beban bersaldo debit; lainnya bersaldo kredit.
   const saldoAkun = (rows: BB[], tipe: string) => {
@@ -116,7 +121,13 @@ export default function Laporan() {
   const totEku = sum(eku) + labaKum
   const seimbang = Math.abs(sum(aset) - (sum(kew) + totEku)) < 1
 
-  const judul = t(tab)
+  // Ringkasan laba rugi per PT (non-proyek = biaya kantor, tidak dibagi)
+  const ringkas = (['EBA', 'ARDANA', ''] as const).map((k) => {
+    const r = periodeSemua.filter((x) => ptDari(x) === k)
+    const pd = sum(saldoAkun(r, 'pendapatan')), bb = sum(saldoAkun(r, 'beban'))
+    return { k, label: k === 'EBA' ? 'PT EBA' : k === 'ARDANA' ? 'PT Ardana' : (lang === 'id' ? 'Kantor / non-proyek' : 'Office / non-project'), pd, bb, laba: pd - bb }
+  })
+  const judul = t(tab) + (pt && tab !== 'neraca' ? (pt === 'EBA' ? ' · PT EBA' : ' · PT Ardana') : '')
   const sub = tab === 'neraca' ? `${t('per_tanggal')} ${tgl(sampai)}` : `${tgl(dari)} – ${tgl(sampai)}`
 
   return (
@@ -133,6 +144,13 @@ export default function Laporan() {
         {(['laba_rugi', 'neraca', 'buku_besar'] as Tab[]).map((k) => (
           <button key={k} onClick={() => setTab(k)} className={tab === k ? 'btn-primary' : 'btn-ghost'}>{t(k)}</button>
         ))}
+        {tab !== 'neraca' && (
+          <select className={`input w-auto ${pt ? 'border-eba-500 ring-1 ring-eba-500/30' : ''}`} value={pt} onChange={(e) => setPt(e.target.value as '' | 'EBA' | 'ARDANA')}>
+            <option value="">{lang === 'id' ? 'PT: Gabungan' : 'Company: All'}</option>
+            <option value="EBA">PT EBA</option>
+            <option value="ARDANA">PT Ardana</option>
+          </select>
+        )}
         {tab !== 'neraca' && (
           <div className="ml-auto flex flex-wrap items-center gap-1 text-sm">
             {cepat.map(([l, f]) => (
@@ -153,6 +171,36 @@ export default function Laporan() {
           </div>
         )}
       </div>
+
+      {tab === 'laba_rugi' && !pt && !akunF && (
+        <div className="card overflow-x-auto p-0">
+          <table className="min-w-full text-sm">
+            <thead><tr className="bg-gray-50 dark:bg-gray-800/50">
+              <th className="th">{lang === 'id' ? 'Laba Rugi per PT' : 'P&L by Company'}</th>
+              <th className="th text-right">{t('pendapatan')}</th><th className="th text-right">{t('beban')}</th>
+              <th className="th text-right">{t('laba')}</th><th className="th text-right">Margin</th>
+            </tr></thead>
+            <tbody>
+              {ringkas.filter((x) => x.k || x.pd || x.bb).map((x) => (
+                <tr key={x.k} className={x.k ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50' : 'text-gray-500'} onClick={() => x.k && setPt(x.k)}>
+                  <td className="td font-medium">{x.label}</td>
+                  <td className="td text-right tabular-nums">{rp(x.pd)}</td>
+                  <td className="td text-right tabular-nums">{rp(x.bb)}</td>
+                  <td className={`td text-right font-semibold tabular-nums ${x.laba < 0 ? 'text-eba-600' : ''}`}>{rp(x.laba)}</td>
+                  <td className="td text-right tabular-nums">{x.pd ? Math.round((x.laba / x.pd) * 100) + '%' : '–'}</td>
+                </tr>
+              ))}
+              <tr className="border-t-2 border-gray-300 font-bold">
+                <td className="td">{t('total')}</td>
+                <td className="td text-right tabular-nums">{rp(ringkas.reduce((s, x) => s + x.pd, 0))}</td>
+                <td className="td text-right tabular-nums">{rp(ringkas.reduce((s, x) => s + x.bb, 0))}</td>
+                <td className="td text-right tabular-nums">{rp(ringkas.reduce((s, x) => s + x.laba, 0))}</td>
+                <td className="td" />
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <div className="card overflow-x-auto p-0">
         {tab === 'laba_rugi' && (

@@ -11,6 +11,10 @@ export const SUMBER_DANA: Opt[] = [
   { v: 'RM', id: 'RM (bayar pasti)', en: 'RM (sure payment)' },
   { v: 'BLU', id: 'BLU (bayar lama)', en: 'BLU (slow payment)' },
 ]
+export const PENYEDIA: Opt[] = [
+  { v: 'EBA', id: 'PT EBA', en: 'PT EBA' },
+  { v: 'ARDANA', id: 'PT Ardana', en: 'PT Ardana' },
+]
 export const STATUS_TERMIN: Opt[] = [
   { v: 'rencana', id: 'Rencana', en: 'Planned' },
   { v: 'ditagih', id: 'Sudah Ditagih', en: 'Billed' },

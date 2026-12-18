@@ -16,7 +16,7 @@ import { cetak, tglFile } from '../lib/cetak'
  * Tombol "✓ Sudah dibayar" langsung membuat Termin berstatus "diterima"
  * (jurnal Bank Mandiri ↔ Pendapatan dibuat otomatis oleh database).
  */
-type P = { id: number; kode_eba: string | null; nama: string; nilai_kontrak: number; status: string; catatan: string | null; tgl_mulai: string | null; sumber_dana?: string | null }
+type P = { id: number; kode_eba: string | null; nama: string; nilai_kontrak: number; status: string; catatan: string | null; tgl_mulai: string | null; sumber_dana?: string | null; penyedia?: string | null }
 type Tm = { proyek_id: number; nilai_dpp: number; ppn: number; nilai_bersih: number; status: string }
 type Form = { pid: number; tgl: string; dpp: number; pphPct: number; nama: string }
 
@@ -58,7 +58,7 @@ export default function StatusBayar() {
     const dppTerima = tm.filter((t) => t.status === 'diterima').reduce((a, t) => a + Number(t.nilai_dpp), 0)
     const sisa = Math.max(0, Math.round(kontrak / 1.11) - Math.round(dppTerima))
     const st: 'belum' | 'sebagian' | 'lunas' = kontrak > 0 && kontrak - terima < 1 ? 'lunas' : terima > 0 ? 'sebagian' : 'belum'
-    const ardana = (p.catatan || '').toUpperCase().includes('ARDANA')
+    const ardana = p.penyedia ? p.penyedia === 'ARDANA' : (p.catatan || '').toUpperCase().includes('ARDANA')
     return { ...p, kontrak, terima, bersih, sisa, st, ardana }
   })
   const { urutkan, panah } = useUrut<(typeof data)[number]>({
