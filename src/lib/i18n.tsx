@@ -34,7 +34,7 @@ const dict: Record<string, [string, string]> = {
   kosong: ['Belum ada data.', 'No data yet.'],
   memuat: ['Memuat…', 'Loading…'],
   cetak: ['Cetak / PDF', 'Print / PDF'],
-  saldo_bank: ['Saldo Bank Mandiri (sistem)', 'Bank Mandiri Balance (system)'],
+  saldo_bank: ['Saldo Bank Mandiri (sistem)', 'Bank Mandiri Balance (system)'], saldo_dki: ['Saldo Bank DKI (Ardana)', 'Bank DKI Balance (Ardana)'],
   piutang_termin: ['Termin Belum Diterima', 'Unpaid Billing Terms'],
   utang_supplier: ['Utang Supplier', 'Supplier Payables'],
   kasbon_terbuka: ['Kasbon Belum Selesai', 'Open Cash Advances'],

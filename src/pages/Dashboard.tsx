@@ -23,7 +23,7 @@ export default function Dashboard() {
   const { t, lang } = useT()
   const [laba, setLaba] = useState<Laba[]>([])
   const [siap, setSiap] = useState(false)
-  const [saldo, setSaldo] = useState({ bank: 0, utang: 0, kasbon: 0, piutang: 0 })
+  const [saldo, setSaldo] = useState({ bank: 0, dki: 0, utang: 0, kasbon: 0, piutang: 0 })
   // Filter status proyek (disimpan supaya tetap saat halaman dibuka lagi)
   const [fs, setFs] = useState<string>(() => { try { return localStorage.getItem('eba-filter-proyek') || '' } catch { return '' } })
   const pilihFs = (v: string) => { setFs(v); try { localStorage.setItem('eba-filter-proyek', v) } catch { /* abaikan */ } }
@@ -77,7 +77,7 @@ export default function Dashboard() {
     (async () => {
       const [l, bb, tm, tglm] = await Promise.all([
         supabase.from('v_proyek_laba').select('*').order('id', { ascending: false }),
-        semua(() => urutBB(supabase.from('v_buku_besar').select('akun_kode,debit,kredit').in('akun_kode', ['1100', '1300', '2100']))),
+        semua(() => urutBB(supabase.from('v_buku_besar').select('akun_kode,debit,kredit').in('akun_kode', ['1100', '1110', '1300', '2100']))),
         supabase.from('termin').select('nilai_bersih,status').neq('status', 'diterima'),
         supabase.from('proyek').select('id,tgl_mulai'),
       ])
@@ -86,7 +86,7 @@ export default function Dashboard() {
       const s = (kode: string, sign: 1 | -1) => ((bb.data as BB[]) || [])
         .filter((r) => r.akun_kode === kode).reduce((a, r) => a + sign * (Number(r.debit) - Number(r.kredit)), 0)
       setSaldo({
-        bank: s('1100', 1), kasbon: s('1300', 1), utang: s('2100', -1),
+        bank: s('1100', 1), dki: s('1110', 1), kasbon: s('1300', 1), utang: s('2100', -1),
         piutang: ((tm.data as { nilai_bersih: number }[]) || []).reduce((a, r) => a + Number(r.nilai_bersih), 0),
       })
     })()
@@ -94,6 +94,7 @@ export default function Dashboard() {
 
   const tiles: [string, number, string][] = [
     ['saldo_bank', saldo.bank, 'text-gray-900 dark:text-gray-100'],
+    ['saldo_dki', saldo.dki, 'text-gray-900 dark:text-gray-100'],
     ['piutang_termin', saldo.piutang, 'text-blue-700 dark:text-blue-300'],
     ['utang_supplier', saldo.utang, 'text-amber-700 dark:text-amber-300'],
     ['kasbon_terbuka', saldo.kasbon, saldo.kasbon > 0 ? 'text-eba-600' : 'text-gray-900 dark:text-gray-100'],
@@ -143,7 +144,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <h1 className="no-print text-xl font-bold">{t('dashboard')}</h1>
-      <div className="no-print grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="no-print grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {tiles.map(([k, v, c]) => (
           <div key={k} className="card card-hover">
             <div className="text-xs font-medium uppercase text-gray-500">{t(k)}</div>

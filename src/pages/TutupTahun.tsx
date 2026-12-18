@@ -67,6 +67,7 @@ export default function TutupTahun() {
   const terbesar = [...baris].sort((a, b) => b.kontrak - a.kontrak).slice(0, 5)
   const saldo = (f: (r: BB) => boolean, kredit = false) => d.bb.filter(f).reduce((s, r) => s + (kredit ? Number(r.kredit) - Number(r.debit) : Number(r.debit) - Number(r.kredit)), 0)
   const kas = saldo((r) => r.akun_kode === '1100')
+  const dki = saldo((r) => r.akun_kode === '1110')
   const utang = saldo((r) => r.tipe === 'kewajiban', true)
   const labaBersih = tot('laba') + kantor.laba
 
@@ -159,6 +160,7 @@ export default function TutupTahun() {
         <Judul c="5. Posisi kas & kewajiban" />
         <table className="min-w-full text-sm"><tbody>
           <tr><td className="td">Saldo Bank Mandiri (sistem) per {tgl(th === thIni ? today() : akhir)}</td><td className={`${num} font-semibold`}>{rp(kas)}</td></tr>
+          <tr><td className="td">Saldo Bank DKI (Ardana) per {tgl(th === thIni ? today() : akhir)}</td><td className={`${num} font-semibold`}>{rp(dki)}</td></tr>
           <tr><td className="td">Total kewajiban (utang supplier dll.)</td><td className={num}>{rp(utang)}</td></tr>
         </tbody></table>
         <p className="mt-2 text-xs text-gray-500">Saldo bank dari sistem perlu dicocokkan dengan rekening koran per 31 Desember {th}.</p>
